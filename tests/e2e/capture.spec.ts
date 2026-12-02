@@ -33,6 +33,7 @@ test('a running feed survives an app restart', async ({ page }) => {
   await page.screenshot({ path: 'test-results/feeding.png', animations: 'disabled' });
 
   await page.goto('/');
+  await page.reload();
   await expect(page.locator('#splash')).toHaveCount(0);
   await expect(page.getByText('Stillt gerade')).toBeVisible();
   // While feeding, Today shows the side being fed (not "Nächste Seite") and the dock leads back.
@@ -44,6 +45,26 @@ test('a running feed survives an app restart', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: /Stillt gerade/ }).click();
   await expect(page.getByText('Linke Seite')).toBeVisible();
+});
+
+test('a running feed crosses local midnight and remains one session after a side switch', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 9, 21, 23, 58) });
+  await feedButton(page).click();
+  await expect(page.getByText('Linke Seite')).toBeVisible();
+  await page.clock.fastForward('03:00');
+  await expect(page.locator('.timer-time')).toHaveText(/^03:0\d$/);
+
+  await page.getByRole('button', { name: 'Rechts' }).click();
+  await expect(page.getByText('Rechte Seite')).toBeVisible();
+  await page.clock.fastForward('02:00');
+  await page.reload();
+  await expect(page.getByText('Rechte Seite')).toBeVisible();
+  await expect(page.getByRole('definition').first()).toHaveText(/^03:0\d$/);
+  await expect(page.getByRole('definition').nth(1)).toHaveText(/^02:0\d$/);
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  // The new day's counter is based on the start of the entire session, before midnight.
+  await expect(page.getByRole('listitem').first()).toHaveText('0× gestillt');
+  await expect(page.getByText('Nächste Seite: links')).toBeAttached();
 });
 
 test('the feeding screen shows the time per side after a switch', async ({ page }) => {
@@ -114,10 +135,15 @@ test('diaper sheet closes with a tap outside and with Escape, saving nothing', a
   await expect(sheet).toBeHidden();
   await expect(open).toBeFocused();
 
-  await open.click();
+  await open.focus();
+  await page.keyboard.press('Enter');
   await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'jetzt' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(sheet.getByRole('button', { name: 'vor 5 Minuten' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
+  await expect(open).toBeFocused();
   await expect(page.getByRole('listitem').nth(1)).toHaveText('0 Windeln');
 });
 

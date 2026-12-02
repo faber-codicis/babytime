@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BackupError, importBackup, parseBackup, type ImportMode, type ParsedBackup } from '../data/backup';
 import { decryptBackup, DecryptError, type EncryptedEnvelope } from '../data/backupCrypto';
 import { t } from '../strings';
@@ -16,10 +16,13 @@ export function RestoreSheet(props: { state: RestoreState | undefined; onClose: 
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState<string>();
   const [unlocked, setUnlocked] = useState<ParsedBackup>();
+  const activeFile = useRef(props.state);
 
   useLayoutEffect(() => {
+    activeFile.current = props.state;
     setMode(undefined);
     setError(undefined);
+    setBusy(false);
     setPassword('');
     setPasswordError(undefined);
     setUnlocked(undefined);
@@ -36,14 +39,16 @@ export function RestoreSheet(props: { state: RestoreState | undefined; onClose: 
     setBusy(true);
     try {
       const text = await decryptBackup(envelope, password);
+      if (activeFile.current !== state) return;
       setPassword('');
       setUnlocked(parseBackup(text));
     } catch (e) {
+      if (activeFile.current !== state) return;
       if (e instanceof DecryptError) setPasswordError(t.restore.wrongPassword);
       else if (e instanceof BackupError) setError(e.message);
       else throw e;
     } finally {
-      setBusy(false);
+      if (activeFile.current === state) setBusy(false);
     }
   };
 

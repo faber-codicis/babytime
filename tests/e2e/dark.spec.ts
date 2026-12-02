@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { openApp, openSettings, waitForApp } from './helpers';
 
 // The phone is set to dark – the app must still start light (dark is an opt-in switch).
-test.use({ colorScheme: 'dark', timezoneId: 'Europe/Vienna', locale: 'de-AT' });
+// The splash assertion intercepts the app script. An active service worker could serve it from its cache.
+test.use({ colorScheme: 'dark', timezoneId: 'Europe/Vienna', locale: 'de-AT', serviceWorkers: 'block' });
 
 const LIGHT_BG = 'rgb(251, 243, 241)';
 const DARK_BG = 'rgb(21, 13, 16)';
@@ -51,7 +52,7 @@ test('"Dunkel" turns the dark design on, it survives a restart (splash included)
   await page.route('**/assets/*.js', (route) => route.abort());
   await page.reload();
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
-  expect(await page.locator('#splash').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(DARK_BG);
+  await expect(page.locator('#splash')).toHaveCSS('background-color', DARK_BG);
   await page.unroute('**/assets/*.js');
   await page.reload();
   await waitForApp(page);

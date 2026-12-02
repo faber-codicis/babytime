@@ -20,6 +20,28 @@ export async function skipTutorial(page: Page, label = 'Überspringen'): Promise
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
+/** Runs real Web Crypto, but lets tests decide when the result reaches the app. */
+export async function holdCryptoResults(page: Page, operation: 'encrypt' | 'decrypt') {
+  await page.evaluate((method) => {
+    const pending: Array<() => void> = [];
+    Object.assign(window, { pendingCryptoResults: pending });
+    const run = crypto.subtle[method].bind(crypto.subtle);
+    crypto.subtle[method] = async (...args) => {
+      const result = await run(...args);
+      await new Promise<void>((resolve) => pending.push(resolve));
+      return result;
+    };
+  }, operation);
+  return {
+    count: () => page.evaluate(() => (Reflect.get(window, 'pendingCryptoResults') as Array<() => void>).length),
+    release: () => page.evaluate(async () => {
+      (Reflect.get(window, 'pendingCryptoResults') as Array<() => void>).shift()!();
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+    }),
+  };
+}
+
 /** Sets a kv value (e.g. lastSeenVersion) directly in IndexedDB, then reloads like an app restart. */
 export async function setKvAndRestart(page: Page, key: string, value: unknown, path?: string): Promise<void> {
   await page.evaluate(

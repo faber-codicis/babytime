@@ -268,7 +268,7 @@ export const de = {
     replace: 'Ersetzen',
     replaceHint: 'Einträge, Meilensteine und Profil auf diesem Handy werden durch die Sicherung ersetzt.',
     merge: 'Zusammenführen',
-    mergeHint: 'Einträge und Meilensteine aus der Sicherung kommen dazu, vorhandene bleiben erhalten. Das Profil bleibt.',
+    mergeHint: 'Neuere Änderungen und Löschungen aus der Sicherung werden übernommen. Das Profil bleibt.',
     confirmReplace: 'Ja, ersetzen',
     confirmMerge: 'Ja, zusammenführen',
     cancel: 'Abbrechen',

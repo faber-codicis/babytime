@@ -268,7 +268,7 @@ export const en: Strings = {
     replace: 'Replace',
     replaceHint: 'Entries, milestones and profile on this phone are replaced by the backup.',
     merge: 'Merge',
-    mergeHint: 'Entries and milestones from the backup are added, existing ones stay. The profile stays.',
+    mergeHint: 'Newer edits and deletions from the backup are applied. Your profile stays.',
     confirmReplace: 'Yes, replace',
     confirmMerge: 'Yes, merge',
     cancel: 'Cancel',
@@ -298,23 +298,23 @@ export const en: Strings = {
     repeat: 'Repeat password',
     savePassword: 'Save password',
     steps: [
-      'Tap “Send update” and send the file to the other phone.',
-      'There, save the file, tap “Get update” and choose the file.',
+      'Tap “Send sync file” and send the file to the other phone.',
+      'There, save the file, tap “Merge sync file” and choose the file.',
       'Then do the same the other way round, and both have everything.',
     ],
-    send: 'Send update',
+    send: 'Send sync file',
     preparing: 'Getting ready …',
-    receive: 'Get update',
-    receiving: 'Updating …',
+    receive: 'Merge sync file',
+    receiving: 'Merging …',
     changePassword: 'Change password',
     cancel: 'Cancel',
     shareTitle: 'Baby Time sync',
-    sent: 'Update sent',
+    sent: 'Sync file sent',
     otherPassword: 'This file does not match the saved password. Enter the password from the other phone. It will then be saved here.',
-    unlock: 'Get update',
+    unlock: 'Merge sync file',
     done: (changed: number, removed: number) =>
       changed + removed === 0
-        ? 'Already up to date'
+        ? 'Already in sync'
         : `Synced: ${changed}\u00A0new or changed${removed ? `, ${removed}\u00A0removed` : ''}`,
   },
 

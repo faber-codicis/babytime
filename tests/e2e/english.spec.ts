@@ -142,7 +142,9 @@ test('after the update: English popup with the newest guide, its button goes str
   await expect(popup.getByRole('list', { name: 'Steps' }).getByRole('listitem')).toHaveCount(3);
   // The tall popup starts at its title, although "Got it" further down has the focus.
   await expect(popup.getByRole('button', { name: 'Got it' })).toBeFocused();
-  expect(await popup.evaluate((el) => el.scrollTop)).toBe(0);
+  // WebKit can scroll to the focused button before the sheet restores its position on the next frame.
+  await expect.poll(() => popup.evaluate((el) => el.scrollTop)).toBe(0);
+  await expect(popup.getByRole('heading', { name: `New in version ${pkg.version}` })).toBeInViewport();
   await page.screenshot({ path: 'test-results/en-update-popup.png', animations: 'disabled' });
 
   // Only the newest guide (0.20.0: app lock) sits in the popup; older ones stay in "What's new".

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useState } from 'preact/hooks';
 import type { BabyEvent, MilkKind, PumpSide } from '../data/events';
 import { AMOUNT_MAX, AMOUNT_MIN } from '../logic/validate';
 import { t } from '../strings';
@@ -66,7 +66,7 @@ export function BottleSheet({ open, latest, modes = { bottle: true, pump: true }
   const [minutesAgo, setMinutesAgo] = useState(0);
 
   // Every opening starts at "jetzt" with the last amounts; the mode is whatever was entered last.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const { bottle, pump } = latest ?? { bottle: undefined, pump: undefined };
     const lastWasPump = Boolean(pump && (!bottle || pump.start > bottle.start));
