@@ -65,6 +65,41 @@ describe('deletion notes', () => {
 });
 
 describe('merge with the other phone', () => {
+  it('accepts a side switch that ends the local running feed and starts the next side', async () => {
+    const running = await startFeed('left', at(10));
+    const finished = { ...running, end: at(11), updatedAt: at(11) };
+    const next = { ...running, id: ID(2), side: 'right', start: at(11), createdAt: at(11), updatedAt: at(11) };
+
+    await expect(mergeBackup(parseBackup(file([finished, next])))).resolves.toEqual({ changed: 2, removed: 0 });
+    expect(await db.events.get(running.id)).toMatchObject({ end: at(11) });
+    expect(await db.events.get(ID(2))).toMatchObject({ side: 'right' });
+  });
+
+  it('replaces a deleted running feed and rolls back a genuinely conflicting merge', async () => {
+    const running = await startFeed('left', at(10));
+    const next = { ...running, id: ID(2), side: 'right', start: at(11), createdAt: at(11), updatedAt: at(11) };
+    const otherDiaper = diaper(3);
+    const unrelatedDeletion = { id: ID(4), kind: 'event', at: at(11) };
+
+    await expect(mergeBackup(parseBackup(file([next, otherDiaper], [unrelatedDeletion])))).rejects.toThrow(BackupError);
+    expect(await db.events.toArray()).toEqual([running]);
+    expect(await db.deleted.count()).toBe(0);
+
+    const deleted = { id: running.id, kind: 'event', at: at(11) };
+    await expect(mergeBackup(parseBackup(file([next], [deleted])))).resolves.toEqual({ changed: 1, removed: 1 });
+    expect(await db.events.toArray()).toEqual([next]);
+    expect(await db.deleted.toArray()).toEqual([deleted]);
+  });
+
+  it('accepts a preset milestone when the file deletes its newer local twin', async () => {
+    const { milestone } = await saveMilestone({ preset: 'smile', date: '2026-11-20', note: '' }, at(10));
+    const incoming = { ...milestone, id: ID(2), date: '2026-11-19', createdAt: at(9), updatedAt: at(9) };
+    const deleted = { id: milestone.id, kind: 'milestone', at: at(11) };
+
+    await expect(mergeBackup(parseBackup(file([], [deleted], [incoming])))).resolves.toEqual({ changed: 1, removed: 1 });
+    expect(await db.milestones.get(ID(2))).toMatchObject({ date: '2026-11-19' });
+  });
+
   it('removes what the other phone deleted and keeps the note', async () => {
     await db.events.put(diaper(1, at(10)) as never);
     const result = await mergeBackup(parseBackup(file([], [{ id: ID(1), kind: 'event', at: at(11) }])));
@@ -78,6 +113,7 @@ describe('merge with the other phone', () => {
     const result = await mergeBackup(parseBackup(file([], [{ id: ID(1), kind: 'event', at: at(11) }])));
     expect(result.removed).toBe(0);
     expect(await db.events.count()).toBe(1);
+    expect(await db.deleted.count()).toBe(0);
   });
 
   it('does not bring back an entry deleted here', async () => {

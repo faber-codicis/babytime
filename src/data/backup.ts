@@ -260,7 +260,7 @@ export function parseBackup(text: string, byteSize = new Blob([text]).size): Par
   return {
     milestones,
     deleted,
-    exportedAt: typeof exportedAt === 'number' && Number.isFinite(exportedAt) ? exportedAt : undefined,
+    exportedAt: typeof exportedAt === 'number' && Number.isFinite(new Date(exportedAt).getTime()) ? exportedAt : undefined,
     profile: isRecord(profile) ? { ...sanitizeProfile(profile), onboarded: true } : undefined,
     events,
   };
@@ -307,8 +307,29 @@ export async function mergeBackup(backup: ParsedBackup): Promise<MergeResult> {
     const newerNotes = fileDeleted.filter((d, i) => !hereNotes[i] || hereNotes[i].at < d.at);
     await db.deleted.bulkPut(newerNotes);
 
+    // Apply deletions before comparing preset milestones or checking for running timers.
+    const removed = new Set<string>();
+    for (const [i, fileNote] of fileDeleted.entries()) {
+      const localNote = hereNotes[i];
+      const note = localNote && localNote.at >= fileNote.at ? localNote : fileNote;
+      const table = note.kind === 'event' ? db.events : db.milestones;
+      const current = await table.get(note.id);
+      if (!current) continue;
+      if (current.updatedAt > note.at) {
+        await db.deleted.delete(note.id);
+      } else {
+        await table.delete(note.id);
+        removed.add(note.id);
+      }
+    }
+
     let changed = 0;
-    for (const milestone of backup.milestones ?? []) if (await mergeMilestone(milestone)) changed++;
+    for (const milestone of backup.milestones ?? []) {
+      if (await mergeMilestone(milestone)) {
+        removed.delete(milestone.id);
+        changed++;
+      }
+    }
 
     const ids = backup.events.map((e) => e.id);
     const [existing, notes] = await Promise.all([db.events.bulkGet(ids), db.deleted.bulkGet(ids)]);
@@ -318,11 +339,17 @@ export async function mergeBackup(backup: ParsedBackup): Promise<MergeResult> {
       const note = notes[i];
       if (note && note.at >= event.updatedAt) return false;
       const newer = !current || event.updatedAt > current.updatedAt;
-      if (newer && note) revived.push(event.id);
+      if (newer) {
+        if (note) revived.push(event.id);
+        removed.delete(event.id);
+      }
       return newer;
     });
 
-    // Still at most one running feed and one running sleep afterwards.
+    await db.events.bulkPut(incoming);
+    await db.deleted.bulkDelete(revived);
+
+    // Check the final state. A file can end one timer and start another in the same transaction.
     for (const type of ['feed', 'sleep'] as const) {
       const fileRunning = incoming.find((e) => e.type === type && e.end === undefined);
       if (!fileRunning) continue;
@@ -333,21 +360,7 @@ export async function mergeBackup(backup: ParsedBackup): Promise<MergeResult> {
         .first();
       if (hereRunning) throw new BackupError(t.restore.errors.runningConflict);
     }
-    await db.events.bulkPut(incoming);
-    // An entry edited again after its deletion elsewhere comes back: its note is dropped.
-    await db.deleted.bulkDelete(revived);
-    changed += incoming.length;
-
-    // Remove what the other phone deleted, unless it was edited here after that.
-    let removed = 0;
-    for (const note of fileDeleted) {
-      const table = note.kind === 'event' ? db.events : db.milestones;
-      const current = await table.get(note.id);
-      if (!current || current.updatedAt > note.at) continue;
-      await table.delete(note.id);
-      removed++;
-    }
-    return { changed, removed };
+    return { changed: changed + incoming.length, removed: removed.size };
   });
 }
 

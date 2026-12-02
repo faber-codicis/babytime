@@ -240,6 +240,7 @@ function TrackersPage(props: { trackers: Trackers | undefined; onToggle: (key: T
               label={t.trackers[key]}
               hint={t.trackers[`${key}Hint`]}
               checked={trackers?.[key] ?? true}
+              disabled={!trackers}
               onChange={(on) => onToggle(key, on)}
             />
           ))}
@@ -250,6 +251,7 @@ function TrackersPage(props: { trackers: Trackers | undefined; onToggle: (key: T
             label={t.trackers.milestones}
             hint={t.trackers.milestonesHint}
             checked={trackers?.milestones ?? true}
+            disabled={!trackers}
             onChange={(on) => onToggle('milestones', on)}
           />
         </div>
@@ -292,6 +294,7 @@ function LookPage(props: { trackers: Trackers | undefined; onToggle: (key: Track
             label={t.data.timeline}
             hint={t.data.timelineHint}
             checked={props.trackers?.timeline ?? true}
+            disabled={!props.trackers}
             onChange={(on) => props.onToggle('timeline', on)}
           />
         </div>

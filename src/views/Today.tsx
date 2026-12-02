@@ -47,8 +47,7 @@ export function Today({ profile }: { profile: Profile }) {
   );
 
   const [diaperOpen, setDiaperOpen] = useState(false);
-  const [bottleOpen, setBottleOpen] = useState(false);
-  const latestAmounts = useLive(getLatestAmounts, []);
+  const [latestAmounts, setLatestAmounts] = useState<Awaited<ReturnType<typeof getLatestAmounts>>>();
   const show = useLive(getTrackers, []) ?? DEFAULT_TRACKERS;
   const [snack, setSnack] = useState<SnackMessage>();
   const busy = useRef(false);
@@ -90,12 +89,18 @@ export function Today({ profile }: { profile: Profile }) {
       setSnack({ id: ++snackId, text, undo: change.undo });
     });
 
+  const openBottle = () =>
+    once(async () => {
+      // Read the committed values even if the screen has just saved an entry.
+      setLatestAmounts(await getLatestAmounts());
+    });
+
   const onBottle = (pick: BottlePick) =>
     once(async () => {
-      setBottleOpen(false);
       const at = Date.now() - pick.minutesAgo * MINUTE;
       const change =
         pick.mode === 'bottle' ? await addBottle(pick.amountMl, pick.milk, at) : await addPump(pick.amountMl, pick.pumpSide, at);
+      setLatestAmounts(undefined);
       haptic();
       const text = pick.mode === 'bottle' ? t.snackbar.bottleSaved(pick.amountMl) : t.snackbar.pumpSaved(pick.amountMl);
       setSnack({ id: ++snackId, text, undo: change.undo });
@@ -120,7 +125,7 @@ export function Today({ profile }: { profile: Profile }) {
   const sheets = (
     <>
       <EventEditor target={editor} onClose={() => setEditor(undefined)} onSaved={edited(t.history.saved)} onDeleted={edited(t.history.deleted)} />
-      <BottleSheet open={bottleOpen} latest={latestAmounts} modes={{ bottle: show.bottle, pump: show.pump }} onClose={() => setBottleOpen(false)} onSave={(pick) => void onBottle(pick)} />
+      <BottleSheet open={latestAmounts !== undefined} latest={latestAmounts} modes={{ bottle: show.bottle, pump: show.pump }} onClose={() => setLatestAmounts(undefined)} onSave={(pick) => void onBottle(pick)} />
       <DiaperSheet open={diaperOpen} onClose={() => setDiaperOpen(false)} onPick={(kind, minutesAgo) => void onDiaper(kind, minutesAgo)} />
     </>
   );
@@ -134,7 +139,7 @@ export function Today({ profile }: { profile: Profile }) {
           show={show}
           onFeed={() => void onFeed()}
           onDiaper={() => setDiaperOpen(true)}
-          onBottle={() => setBottleOpen(true)}
+          onBottle={() => void openBottle()}
           onSleep={() => void onSleep()}
           onDayView={() => chooseDayView(true)}
         />
@@ -167,7 +172,7 @@ export function Today({ profile }: { profile: Profile }) {
           feedTimer={data?.runningFeed ? formatTimer(now - data.runningFeed.start) : undefined}
           onFeed={() => void onFeed()}
           onDiaper={() => setDiaperOpen(true)}
-          onBottle={() => setBottleOpen(true)}
+          onBottle={() => void openBottle()}
           onSleep={() => void onSleep()}
         />
       </div>

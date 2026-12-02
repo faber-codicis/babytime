@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { openApp, openSettings } from './helpers';
+import { holdCryptoResults, openApp, openSettings } from './helpers';
 
 test.use({ timezoneId: 'Europe/Vienna', locale: 'de-AT' });
 
@@ -24,9 +24,29 @@ test.beforeEach(async ({ page }) => {
   await openApp(page);
 });
 
-test('password once, send an encrypted file, take it back in; another password is asked for and saved', async ({ page, browserName }) => {
-  // WebKit opens the share sheet instead of a download; Playwright cannot press it.
-  test.skip(browserName === 'webkit', 'share sheet in WebKit');
+test('only the current password can produce a sendable partner file', async ({ page }) => {
+  const crypto = await holdCryptoResults(page, 'encrypt');
+  const sheet = await openPartner(page);
+  const savePassword = async (value: string) => {
+    await sheet.getByLabel('Gemeinsames Passwort').fill(value);
+    await sheet.getByLabel('Passwort wiederholen').fill(value);
+    await sheet.getByRole('button', { name: 'Passwort speichern' }).click();
+  };
+
+  await savePassword('synthetisch-eins');
+  await expect.poll(crypto.count).toBe(1);
+  await sheet.getByRole('button', { name: 'Passwort ändern' }).click();
+  await savePassword('synthetisch-zwei');
+  await expect.poll(crypto.count).toBe(2);
+  await crypto.release();
+  await expect(sheet.getByRole('button', { name: /Wird vorbereitet/ })).toBeDisabled();
+  await crypto.release();
+  await expect(sheet.getByRole('button', { name: 'Stand senden' })).toBeEnabled();
+});
+
+test('password once, send an encrypted file, take it back in; another password is asked for and saved', async ({ page }) => {
+  // The OS share sheet requires a real phone. Exercise the app's download fallback in both engines.
+  await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { value: () => false }));
   await page.getByRole('button', { name: 'Windel', exact: true }).click();
   await page.getByRole('dialog', { name: 'Windel' }).getByRole('button', { name: 'Nass' }).click();
 

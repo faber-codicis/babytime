@@ -91,7 +91,7 @@ export const changelog: ChangelogEntry[] = [
           steps: [
             'Open Settings → Sync with partner',
             'Choose a shared password, the same on both phones',
-            'Tap “Send update”, then “Get update” on the other phone, then the other way round',
+            'Tap “Send sync file”, then “Merge sync file” on the other phone, then do the same the other way round',
           ],
           button: 'Go to sync',
         },

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { openApp, openSettings, skipTutorial, waitForApp } from './helpers';
+import { encryptBackup } from '../../src/data/backupCrypto';
+import { holdCryptoResults, openApp, openSettings, skipTutorial, waitForApp } from './helpers';
 
 test.use({ timezoneId: 'Europe/Vienna', locale: 'de-AT' });
 
@@ -94,6 +95,64 @@ test('a huge file is refused before reading it', async ({ page }) => {
   const big = Buffer.alloc(10 * 1024 * 1024 + 1, 32);
   const restore = await chooseRestoreFile(page, { name: 'gross.json', mimeType: 'application/json', buffer: big });
   await expect(restore.getByRole('alert')).toHaveText('Die Datei ist zu groß (höchstens 10 MB). Es wurde nichts geändert.');
+});
+
+test('cancelling decryption keeps its result out of the next restore', async ({ page }) => {
+  const crypto = await holdCryptoResults(page, 'decrypt');
+  const password = 'synthetisches-passwort';
+  const timestamp = new Date(2026, 9, 21, 12).getTime();
+  const backup = { app: 'babytime', schemaVersion: 4, exportedAt: timestamp, events: [] };
+  const previous = await encryptBackup(JSON.stringify(backup), password);
+  const asFile = (name: string, value: unknown) => ({ name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(value)) });
+  const restore = await chooseRestoreFile(page, asFile('abgebrochen.json', previous));
+  await restore.getByLabel('Passwort').fill(password);
+  await restore.getByRole('button', { name: 'Entschlüsseln' }).click();
+  await expect.poll(crypto.count).toBe(1);
+  await restore.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(restore).toBeHidden();
+
+  const next = {
+    ...backup,
+    events: [{ id: '00000000-0000-4000-8000-000000000001', type: 'diaper', diaper: 'wet', start: timestamp, createdAt: timestamp, updatedAt: timestamp }],
+  };
+  await chooseRestoreFile(page, asFile('ausgewaehlt.json', next));
+  const preview = restore.getByText(/In der Datei: 1\sEintrag\./);
+  await expect(preview).toBeVisible();
+  await crypto.release();
+  await expect(preview).toBeVisible();
+});
+
+test('an invalid export date still allows a valid backup to merge into existing data', async ({ page }) => {
+  const timestamp = new Date(2026, 9, 21, 12).getTime();
+  await page.clock.setFixedTime(timestamp);
+  await page.getByRole('button', { name: 'Windel', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Windel' }).getByRole('button', { name: 'Nass' }).click();
+  const backup = {
+    app: 'babytime',
+    schemaVersion: 4,
+    exportedAt: 1e20,
+    events: [{
+      id: '00000000-0000-4000-8000-000000000001',
+      type: 'diaper',
+      diaper: 'dirty',
+      start: timestamp,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    }],
+  };
+  const restore = await chooseRestoreFile(page, {
+    name: 'babytime-test.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  });
+  await expect(restore.getByText(/In der Datei: 1\sEintrag\./)).toBeVisible();
+  await expect(restore.getByText(/Neuere Änderungen und Löschungen/)).toBeVisible();
+  await restore.getByRole('button', { name: /^Zusammenführen/ }).click();
+  await restore.getByRole('button', { name: 'Ja, zusammenführen' }).click();
+  await expect(page.getByText('Wiederhergestellt: 1 Eintrag')).toBeVisible();
+  await page.getByRole('link', { name: 'Verlauf' }).click();
+  await expect(page.getByRole('button', { name: /Windel nass/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Windel voll/ })).toBeVisible();
 });
 
 test('edit the profile from the settings', async ({ page }) => {

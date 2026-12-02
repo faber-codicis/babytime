@@ -23,13 +23,17 @@ export function PartnerSheet(props: { open: boolean; onClose: () => void; onMess
   const [file, setFile] = useState<File>();
   const [envelope, setEnvelope] = useState<EncryptedEnvelope>();
   const fileInput = useRef<HTMLInputElement>(null);
+  const preparation = useRef(0);
 
   const prepare = async (shared: string) => {
+    const request = ++preparation.current;
     setFile(undefined);
-    setFile(await preparePartnerFile(shared));
+    const prepared = await preparePartnerFile(shared);
+    if (request === preparation.current) setFile(prepared);
   };
 
   useLayoutEffect(() => {
+    preparation.current++;
     if (!props.open) return;
     setView('loading');
     setPassword('');
