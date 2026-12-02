@@ -404,6 +404,38 @@ export const en: Strings = {
     medical: 'Baby Time is a diary and doesn’t replace advice from your midwife or doctor.',
   },
 
+  lock: {
+    section: 'Security',
+    title: 'App lock',
+    hint: 'Face ID, fingerprint or phone passcode when opening',
+    graceLabel: 'Lock',
+    graceNames: { '0': 'Immediately', '1': 'After 1 minute', '5': 'After 5 minutes' },
+    note: 'A screen lock, not encryption.',
+    noteMore: 'More',
+    noteMoreText:
+      'The lock hides the app when someone picks up your unlocked phone. The entries themselves stay unencrypted in the browser storage, and backup files are not protected by the lock (use “Backup with password” for that). If you clear the browser data or delete the app, the lock and the entries are gone: save a backup now and then. Syncing with a partner only works while the app is unlocked.',
+    on: 'App lock is on',
+    off: 'App lock is off',
+    setupCancelled: 'Cancelled. App lock stays off.',
+    setupFailed: 'That did not work. App lock stays off.',
+    noStorage: 'This browser cannot save the setting. App lock stays off.',
+    offCancelled: 'Not unlocked. App lock stays on.',
+    offFailed: 'Unlocking did not work. App lock stays on.',
+    lockedTitle: 'Baby Time is locked',
+    lockedText: 'Unlock with Face ID, fingerprint or phone passcode.',
+    unlock: 'Unlock',
+    checking: 'Checking …',
+    cancelled: 'Not unlocked. Tap “Unlock” to try again.',
+    failed: 'Unlocking did not work. Please try again.',
+    trouble: 'Cannot unlock?',
+    troubleText:
+      'If your phone no longer recognises the lock, for example after changing phones or because the key was deleted, the only way out is a reset. It deletes all entries on this phone. You can restore a saved backup afterwards.',
+    reset: 'Delete lock and all data',
+    resetSure: 'Really? Entries, milestones and profile on this phone will be deleted. This cannot be undone.',
+    resetKeep: 'Cancel',
+    resetConfirm: 'Yes, delete everything',
+  },
+
   privacy: {
     open: 'Privacy',
     openHint: 'No account, no upload, no analytics',

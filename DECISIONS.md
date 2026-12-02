@@ -324,3 +324,18 @@ Wunsch des Besitzers, 2026-11-23: optionales Babyfoto, offline und datenschutzko
 
 - **Manifest `id: '/'`:** Ohne `id` leitet Chrome die App-Identität aus der aufgelösten `start_url` ab (`/` → Ursprung + `/`). Genau dieser Wert ist jetzt fest gesetzt, damit installierte Apps dieselbe Identität behalten und nicht als zweite App erscheinen. Ändert sich später `start_url`, bleibt die Identität gleich.
 - **`<html lang="de">` bleibt:** Der Test sah `lang=en`, weil `public/theme-init.js` die Sprache vor dem ersten Zeichnen auf die gewählte bzw. die Telefonsprache setzt (seit 0.14.0). Das Testgerät war englisch eingestellt; das ist gewollt. `lang: 'de'` im Manifest bleibt als Standardsprache.
+
+## 0.20.0 (Optionale App-Sperre)
+
+Wunsch des Besitzers (2026-12-02): optional (Standard aus) Face ID / Fingerabdruck per WebAuthn.
+
+- **Sichtsperre, keine Verschlüsselung.** Die Einträge bleiben unverschlüsselt in IndexedDB; Sicherungsdateien und Abgleich-Dateien sind nicht durch die Sperre geschützt. Keine PRF-Verschlüsselung in dieser Version. Die App sagt das offen („Eine Sichtsperre, keine Verschlüsselung“ + „Mehr“). Wer die Browserdaten bearbeitet, kann die Sperre umgehen, das ist bei einer rein lokalen Web-App nicht zu verhindern.
+- **Ablauf:** Einstellungen → Daten & Backup → Sicherheit. Der Eintrag erscheint nur, wenn `isUserVerifyingPlatformAuthenticatorAvailable()` wahr ist oder schon eine Sperre läuft (damit man sie immer ausschalten kann). Einschalten = `credentials.create` (Plattform-Authenticator, `userVerification: required`, `rp.id` = Domain, lokale Zufalls-Challenge, `residentKey: discouraged`). Gespeichert wird nur die Credential-ID.
+- **Entsperren** = `credentials.get` mit dieser ID, `userVerification: required`. Die Antwort wird nicht kryptografisch geprüft (kein Server): Das Handy antwortet nur nach erfolgreicher Prüfung. Ausschalten verlangt eine frische Prüfung.
+- **Speicherort `localStorage` (`babytime-lock`)**, nicht IndexedDB: Die App muss vor dem ersten Zeichnen wissen, ob sie gesperrt startet. Nicht in Sicherung oder Abgleich (der Schlüssel gilt nur auf diesem Gerät); „Alle Daten löschen“ entfernt die Sperre.
+- **Gesperrt = `App` wird gar nicht eingehängt** (`src/root.tsx`): keine Datenbankabfrage, kein Eintrag, kein Name, kein Foto im DOM; offene Sheets verschwinden. Damit ist auch „Mit Partner abgleichen“ nur im entsperrten Zustand erreichbar.
+- **Wann gesperrt:** jeder Start; Rückkehr aus dem Hintergrund nach „Sofort“, 1 (Standard) oder 5 Minuten (`shouldLockAfterHidden`, Uhr zurückgestellt = sperren). „Sofort“ sperrt schon beim Verlassen, damit der App-Umschalter nichts zeigt. Der Zeitpunkt liegt nur im Speicher.
+- **Entsperren wird beim Anzeigen einmal automatisch versucht**, Fehler dabei still (Safari verlangt oft einen Tipp); der Knopf „Entsperren“ zeigt Fehler.
+- **Notausgang** „Entsperren klappt nicht?“: Sperre und alle Daten löschen, nach zweiter Rückfrage. Sonst wäre man bei verlorenem Schlüssel (neues Gerät, gelöschte Passkeys) für immer ausgesperrt.
+- **Tests:** Unit (`appLock.test.ts`: Sperrzeiten, Konfig, Base64url, Speicher); E2E nur Chromium mit virtuellem Authenticator über CDP (`lock.spec.ts`). **Nicht geprüft:** echtes Face ID / Fingerabdruck auf Android und iPhone, iOS-Home-Bildschirm-App.
+

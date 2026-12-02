@@ -47,9 +47,9 @@ export function LinkRow(props: { id?: string; icon: IconName; label: string; hin
 }
 
 /** On/off row (mockup "Einstellungen"): the whole row is the switch, at least 64 px high. */
-export function SwitchRow(props: { icon: IconName; label: string; hint: string; checked: boolean; onChange: (on: boolean) => void }) {
+export function SwitchRow(props: { id?: string; icon: IconName; label: string; hint: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
-    <button type="button" role="switch" aria-checked={props.checked} class="data-action" onClick={() => props.onChange(!props.checked)}>
+    <button type="button" id={props.id} role="switch" aria-checked={props.checked} class="data-action" onClick={() => props.onChange(!props.checked)}>
       <span class="data-action-icon" aria-hidden="true">
         <Icon name={props.icon} size={20} />
       </span>

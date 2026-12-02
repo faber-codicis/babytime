@@ -15,6 +15,7 @@ import { GUIDE_ANCHOR, showPendingGuideTarget } from '../ui/Guide';
 import { useLive, useNow } from '../ui/hooks';
 import { Icon, type IconName } from '../ui/icons';
 import { InstallSection, isInstalled } from '../ui/InstallSection';
+import { LockSection } from '../ui/LockSection';
 import { PrivacySheet } from '../ui/PrivacySheet';
 import { AccentRow, ActionRow, LinkRow, NavRow, SelectRow, SettingsSection, SwitchRow } from '../ui/SettingsRows';
 import { Snackbar, type SnackMessage } from '../ui/Snackbar';
@@ -99,7 +100,7 @@ export function Settings({ profile, page }: { profile: Profile; page: SettingsPa
     ) : page === 'settingsLook' ? (
       <LookPage trackers={trackers} onToggle={toggleTracker} />
     ) : page === 'settingsData' ? (
-      <DataPage data={data} now={now} hasPhoto={profile.photo !== undefined} />
+      <DataPage data={data} now={now} hasPhoto={profile.photo !== undefined} onMessage={message} />
     ) : page === 'settingsAbout' ? (
       <AboutPage onPrivacy={() => setPrivacyOpen(true)} />
     ) : (
@@ -299,7 +300,8 @@ function LookPage(props: { trackers: Trackers | undefined; onToggle: (key: Track
   );
 }
 
-function DataPage({ data, now, hasPhoto }: { data: ReturnType<typeof useDataActions>; now: number; hasPhoto: boolean }) {
+function DataPage(props: { data: ReturnType<typeof useDataActions>; now: number; hasPhoto: boolean; onMessage: (text: string) => void }) {
+  const { data, now, hasPhoto, onMessage } = props;
   const lastExportAt = useLive(getLastExportAt, []);
   return (
     <>
@@ -331,6 +333,7 @@ function DataPage({ data, now, hasPhoto }: { data: ReturnType<typeof useDataActi
         </summary>
         <p>{t.data.exportHintMoreText}</p>
       </details>
+      <LockSection onMessage={onMessage} />
       <div class="data-group">
         <ActionRow icon="trash" label={t.data.deleteAll} hint={t.data.deleteAllHint} warn onClick={data.openDeleteAll} />
       </div>

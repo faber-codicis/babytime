@@ -8,6 +8,7 @@ import { t } from '../strings';
 import { EncryptedExportSheet } from './EncryptedExportSheet';
 import { deliverExportFile, prepareExportFile } from './exportFile';
 import { useLive } from './hooks';
+import { disableLock } from './lockState';
 import { PartnerSheet } from './PartnerSheet';
 import { ProfileSheet } from './ProfileSheet';
 import { RestoreSheet, type RestoreState } from './RestoreSheet';
@@ -64,6 +65,7 @@ export function useDataActions(profile: Profile | undefined, onMessage: (text: s
 
   const deleteAll = async () => {
     await deleteAllData();
+    disableLock(); // like a fresh install: no lock either
     setThemeMode('light'); // like a fresh install: light design in rosé
     applyAccent('rose');
     setDeleteOpen(false);

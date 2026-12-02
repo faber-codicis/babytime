@@ -4,7 +4,7 @@ import type { Lang } from './data/language';
 export type Localized<T> = Record<Lang, T>;
 
 /** Where a guide's button leads: a row in the settings, scrolled into view and focused. */
-export type GuideTarget = 'language' | 'feedback' | 'tutorial' | 'profile' | 'partner';
+export type GuideTarget = 'language' | 'feedback' | 'tutorial' | 'profile' | 'partner' | 'lock';
 
 /**
  * Short how-to for a new feature (owner's rule since 0.14.0): numbered steps and a button straight to it.
@@ -28,6 +28,37 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  {
+    version: '0.20.0',
+    date: '2026-12-02',
+    items: {
+      de: [
+        'Neu: Optionale App-Sperre mit Face ID, Fingerabdruck oder Handy-Code. Standardmäßig ist sie aus',
+        'Sie sperrt beim Öffnen und nach der Rückkehr aus dem Hintergrund: sofort, nach 1 oder nach 5 Minuten',
+        'Das ist eine Sichtsperre, keine Verschlüsselung: Die Einträge bleiben unverschlüsselt auf dem Handy',
+        'Speichere weiter Sicherungen: Löschst du die Browserdaten, sind Sperre und Einträge weg',
+      ],
+      en: [
+        'New: optional app lock with Face ID, fingerprint or phone passcode. It is off by default',
+        'It locks on opening and after coming back from the background: immediately, after 1 or after 5 minutes',
+        'It is a screen lock, not encryption: the entries stay unencrypted on the phone',
+        'Keep saving backups: if you clear the browser data, the lock and the entries are gone',
+      ],
+    },
+    guide: {
+      target: 'lock',
+      text: {
+        de: {
+          steps: ['Öffne Einstellungen → Daten & Backup.', 'Schalte „App-Sperre“ ein und bestätige mit Face ID, Fingerabdruck oder Handy-Code.', 'Wähle, wann die App wieder gesperrt wird.'],
+          button: 'Zur App-Sperre',
+        },
+        en: {
+          steps: ['Open Settings → Data & backup.', 'Turn on “App lock” and confirm with Face ID, fingerprint or phone passcode.', 'Choose when the app locks again.'],
+          button: 'Go to app lock',
+        },
+      },
+    },
+  },
   {
     version: '0.19.0',
     date: '2026-11-23',
