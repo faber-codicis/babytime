@@ -37,6 +37,7 @@ Baby Time ist ein ruhiges kleines Tagebuch für frischgebackene Eltern. Gemacht 
 | ⭐ **Meilensteine** | Vorschläge wie „Erstes Lächeln“ oder eigene, mit dem Alter des Babys an dem Tag. |
 | 🎨 **Wie du willst** | Hell, dunkel oder nachts dunkel (20–7 Uhr), fünf Akzentfarben, nicht Gebrauchtes ausblenden. Deutsch und Englisch. |
 | 💾 **Sicherung** | Export als Datei, auf Wunsch mit Passwort, mit sanfter Erinnerung alle zwei Wochen. |
+| 🔒 **App-Sperre** | Optional (standardmäßig aus): Face ID, Fingerabdruck oder Handy-Code über WebAuthn. Eine Sichtsperre, keine Verschlüsselung. |
 
 ## Wie eine App installieren
 

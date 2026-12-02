@@ -9,6 +9,7 @@ export const GUIDE_ANCHOR: Record<GuideTarget, string> = {
   tutorial: 'settings-tutorial',
   profile: 'settings-profile',
   partner: 'settings-partner',
+  lock: 'settings-lock',
 };
 
 let pending: GuideTarget | undefined;
@@ -16,7 +17,8 @@ let pending: GuideTarget | undefined;
 /** The guide button: go to the settings; the Settings view then shows and focuses the row. */
 export function openGuideTarget(target: GuideTarget): void {
   pending = target;
-  navigate('settings');
+  // The app lock sits on the Daten & Backup page, the others on the overview.
+  navigate(target === 'lock' ? 'settingsData' : 'settings');
 }
 
 /** Called once by Settings after it is shown: scrolls to the row the guide pointed at and marks it briefly. */

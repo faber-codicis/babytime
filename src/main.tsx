@@ -14,7 +14,8 @@ import './styles/onboarding.css';
 import './styles/whatsnew.css';
 import './styles/settings.css';
 import './styles/tutorial.css';
-import { App } from './app';
+import './styles/lock.css';
+import { Root } from './root';
 import { openDb } from './data/db';
 import { watchForUpdates } from './ui/appUpdate';
 import { captureInstallPrompt } from './ui/installPrompt';
@@ -40,7 +41,7 @@ function hideSplash(): void {
 }
 
 async function boot(): Promise<void> {
-  render(<App />, document.getElementById('app')!);
+  render(<Root />, document.getElementById('app')!);
   // The splash ends as soon as the database is ready, never later than SPLASH_MAX_MS.
   const timeout = window.setTimeout(hideSplash, SPLASH_MAX_MS);
   try {

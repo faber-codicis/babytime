@@ -405,6 +405,38 @@ export const de = {
     medical: 'Baby Time ist ein Tagebuch und ersetzt keinen Rat von Hebamme, Ärztin oder Arzt.',
   },
 
+  lock: {
+    section: 'Sicherheit',
+    title: 'App-Sperre',
+    hint: 'Face ID, Fingerabdruck oder Handy-Code beim Öffnen',
+    graceLabel: 'Sperren',
+    graceNames: { '0': 'Sofort', '1': 'Nach 1 Minute', '5': 'Nach 5 Minuten' },
+    note: 'Eine Sichtsperre, keine Verschlüsselung.',
+    noteMore: 'Mehr',
+    noteMoreText:
+      'Die Sperre verbirgt die App, wenn jemand dein entsperrtes Handy in die Hand nimmt. Die Einträge selbst liegen weiter unverschlüsselt im Speicher des Browsers, und Sicherungsdateien sind nicht durch die Sperre geschützt (dafür gibt es „Sicherung mit Passwort“). Löschst du die Browserdaten oder die App, sind Sperre und Einträge weg: Speichere deshalb ab und zu eine Sicherung. Mit Partner abgleichen geht nur, solange die App entsperrt ist.',
+    on: 'App-Sperre ist an',
+    off: 'App-Sperre ist aus',
+    setupCancelled: 'Abgebrochen. Die App-Sperre bleibt aus.',
+    setupFailed: 'Das hat nicht geklappt. Die App-Sperre bleibt aus.',
+    noStorage: 'Dieser Browser kann die Einstellung nicht speichern. Die App-Sperre bleibt aus.',
+    offCancelled: 'Nicht entsperrt. Die App-Sperre bleibt an.',
+    offFailed: 'Das Entsperren hat nicht geklappt. Die App-Sperre bleibt an.',
+    lockedTitle: 'Baby Time ist gesperrt',
+    lockedText: 'Entsperre mit Face ID, Fingerabdruck oder Handy-Code.',
+    unlock: 'Entsperren',
+    checking: 'Wird geprüft …',
+    cancelled: 'Nicht entsperrt. Tippe auf „Entsperren“, um es noch einmal zu versuchen.',
+    failed: 'Das Entsperren hat nicht geklappt. Versuche es noch einmal.',
+    trouble: 'Entsperren klappt nicht?',
+    troubleText:
+      'Wenn dein Handy die Sperre nicht mehr erkennt, zum Beispiel nach einem Gerätewechsel oder weil der Schlüssel gelöscht wurde, hilft nur ein Zurücksetzen. Dabei werden alle Einträge auf diesem Handy gelöscht. Eine gespeicherte Sicherung kannst du danach wiederherstellen.',
+    reset: 'Sperre und alle Daten löschen',
+    resetSure: 'Wirklich? Einträge, Meilensteine und Profil auf diesem Handy werden gelöscht. Das lässt sich nicht rückgängig machen.',
+    resetKeep: 'Abbrechen',
+    resetConfirm: 'Ja, alles löschen',
+  },
+
   privacy: {
     open: 'Datenschutz',
     openHint: 'Kein Konto, kein Upload, keine Analyse',

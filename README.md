@@ -37,6 +37,7 @@ Baby Time is a calm little diary for new parents. It is made for 3 a.m.: big but
 | ⭐ **Milestones** | Suggestions like "first smile" or add your own, with the baby's age on that day. |
 | 🎨 **Your way** | Light, dark or dark at night (8 p.m.–7 a.m.), five accent colours, switch off what you don't track. German and English. |
 | 💾 **Backup** | Export to a file, optionally password-protected, with a gentle reminder every two weeks. |
+| 🔒 **App lock** | Optional (off by default): Face ID, fingerprint or phone passcode via WebAuthn. A screen lock, not encryption. |
 
 ## Install it like an app
 
