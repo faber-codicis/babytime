@@ -1,5 +1,5 @@
 # Prüfen und ausliefern (seit 0.15.1).
-# - Relevanter Merge bzw. Push auf main: alle Prüfungen aus dem README, danach `wrangler deploy`.
+# - Merge bzw. Push auf main: alle Prüfungen aus dem README, danach `wrangler deploy`.
 # - Knopf „Run workflow“ (auch in der GitHub-App): denselben Stand erneut prüfen und ausliefern.
 # Schlägt eine Prüfung fehl, wird nichts ausgeliefert. Der Merge ist die Freigabe der Besitzerin.
 # Secrets: CLOUDFLARE_API_TOKEN (nur „Workers Scripts: Edit“) und CLOUDFLARE_ACCOUNT_ID, am besten im
@@ -9,7 +9,6 @@ name: Deploy
 on:
   push:
     branches: [main]
-    paths: ['**', '!**/*.md', '!review-export*/**', 'public/**', 'src/**']
   workflow_dispatch:
 
 # Nie zwei Deploys gleichzeitig; ein laufender wird nicht abgebrochen.
